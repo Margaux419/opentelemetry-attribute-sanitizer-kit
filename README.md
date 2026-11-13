@@ -37,3 +37,10 @@ This library takes the opposite trade-off: coercion is opt-in per attribute thro
 ## The awkward edge
 
 Keys are validated but not trimmed. OpenTelemetry attribute keys are case-sensitive and whitespace-significant in some exporters, so silently trimming `" http.method"` would change the attribute's identity. A key that is empty or contains only whitespace is rejected; a key with leading or trailing whitespace is accepted as-is. If you need trimming, do it before calling the library and test the result yourself.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
